@@ -1,0 +1,1448 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)" />
+<title>Interview Flashcards</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #1a1a1a;
+    --fg-muted: #6b6b6b;
+    --fg-subtle: #9a9a9a;
+    --line: #e6e6e6;
+    --line-strong: #d0d0d0;
+    --accent: #2563eb;
+    --accent-fg: #ffffff;
+    --chip-bg: #f3f4f6;
+    --chip-fg: #374151;
+    --card-bg: #ffffff;
+    --danger: #b91c1c;
+    --good: #15803d;
+    --warn: #b45309;
+    --shadow-focus: 0 0 0 3px rgba(37, 99, 235, 0.25);
+    --radius: 10px;
+    --radius-sm: 6px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111111;
+      --fg: #ededed;
+      --fg-muted: #a0a0a0;
+      --fg-subtle: #707070;
+      --line: #262626;
+      --line-strong: #3a3a3a;
+      --accent: #60a5fa;
+      --accent-fg: #0b1220;
+      --chip-bg: #1e1e1e;
+      --chip-fg: #d4d4d4;
+      --card-bg: #161616;
+      --danger: #f87171;
+      --good: #4ade80;
+      --warn: #fbbf24;
+      --shadow-focus: 0 0 0 3px rgba(96, 165, 250, 0.35);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); }
+  body {
+    font-family: var(--font);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  a { color: var(--accent); }
+  button {
+    font-family: inherit;
+    font-size: 1rem;
+    color: var(--fg);
+    background: var(--card-bg);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    padding: 0.6rem 0.9rem;
+    cursor: pointer;
+    min-height: 44px;
+  }
+  button:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+  button:hover { border-color: var(--fg-muted); }
+  button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  button.danger { color: var(--danger); border-color: var(--line-strong); }
+  button.ghost { background: transparent; border-color: transparent; }
+  input, select, textarea {
+    font-family: inherit;
+    font-size: 1rem;
+    color: var(--fg);
+    background: var(--card-bg);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    padding: 0.55rem 0.7rem;
+    width: 100%;
+    min-height: 44px;
+  }
+  textarea { min-height: 80px; resize: vertical; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: none; border-color: var(--accent); box-shadow: var(--shadow-focus);
+  }
+  label { font-size: 0.9rem; color: var(--fg-muted); }
+
+  /* Layout */
+  .app { max-width: 780px; margin: 0 auto; padding: 0 1rem; }
+  header.topnav {
+    position: sticky; top: 0; z-index: 10; background: var(--bg);
+    border-bottom: 1px solid var(--line);
+    padding: 0.6rem 0;
+    display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;
+  }
+  header.topnav .brand { font-weight: 600; margin-right: auto; letter-spacing: -0.01em; }
+  header.topnav nav { display: flex; gap: 0.25rem; flex-wrap: wrap; }
+  header.topnav nav button {
+    background: transparent; border: 1px solid transparent; padding: 0.45rem 0.7rem; min-height: 40px;
+    border-radius: 999px; color: var(--fg-muted);
+  }
+  header.topnav nav button.active { background: var(--chip-bg); color: var(--fg); }
+  main { padding: 1.2rem 0 4rem; }
+
+  /* Study view */
+  .study-top {
+    display: flex; justify-content: space-between; gap: 1rem; align-items: center;
+    font-size: 0.9rem; color: var(--fg-muted); margin-bottom: 0.6rem; flex-wrap: wrap;
+  }
+  .study-top .counters { display: flex; gap: 0.8rem; }
+  .study-top .counters span { font-variant-numeric: tabular-nums; }
+  .study-top .counters b { color: var(--fg); font-weight: 600; }
+  .progress { height: 4px; background: var(--line); border-radius: 999px; overflow: hidden; margin-bottom: 1.4rem; }
+  .progress .bar { height: 100%; background: var(--accent); width: 0; transition: width 200ms ease; }
+
+  .card-stage {
+    background: var(--card-bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 2rem 1.4rem;
+    min-height: 260px;
+    display: flex; flex-direction: column; justify-content: center;
+    text-align: center;
+    transition: opacity 140ms ease;
+  }
+  .card-stage.flipping { opacity: 0.1; }
+  .card-tags { display: flex; gap: 0.35rem; justify-content: center; flex-wrap: wrap; margin-bottom: 1rem; }
+  .tag {
+    display: inline-block; padding: 0.15rem 0.55rem;
+    background: var(--chip-bg); color: var(--chip-fg);
+    border-radius: 999px; font-size: 0.75rem; letter-spacing: 0.02em;
+  }
+  .card-term { font-size: 2rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; margin: 0.3rem 0 0.3rem; }
+  .card-definition { font-size: 1.1rem; color: var(--fg); margin: 0.8rem auto 0.4rem; max-width: 52ch; }
+  .card-example { color: var(--fg-muted); font-style: italic; max-width: 52ch; margin: 0.4rem auto 0; }
+
+  .reveal-hint {
+    margin-top: 1rem; text-align: center; color: var(--fg-subtle); font-size: 0.85rem;
+  }
+  .answer-row {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem;
+    margin-top: 1rem;
+  }
+  .answer-row button {
+    display: flex; flex-direction: column; gap: 2px; padding: 0.7rem 0.3rem; min-height: 64px;
+  }
+  .answer-row .label { font-weight: 600; font-size: 0.95rem; }
+  .answer-row .preview { font-size: 0.75rem; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+  .answer-row .again { color: var(--danger); }
+  .answer-row .hard { color: var(--warn); }
+  .answer-row .good { color: var(--good); }
+  .answer-row .easy { color: var(--accent); }
+  @media (max-width: 520px) {
+    .answer-row button { padding: 0.6rem 0.2rem; min-height: 60px; }
+    .card-term { font-size: 1.55rem; }
+  }
+
+  .empty-state {
+    text-align: center; padding: 3rem 1rem; color: var(--fg-muted);
+  }
+  .empty-state h2 { color: var(--fg); margin: 0.2rem 0 0.4rem; font-size: 1.25rem; font-weight: 600; }
+
+  /* Browse */
+  .filter-row { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.8rem; }
+  .filter-row input, .filter-row select { flex: 1 1 160px; }
+  .chips { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 1rem; }
+  .chip {
+    padding: 0.25rem 0.7rem; border-radius: 999px;
+    background: var(--chip-bg); color: var(--chip-fg);
+    border: 1px solid transparent; cursor: pointer; font-size: 0.85rem;
+    min-height: 32px;
+  }
+  .chip.active { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .browse-list { border-top: 1px solid var(--line); }
+  .browse-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 0.5rem 1rem;
+    align-items: center;
+    padding: 0.7rem 0.2rem;
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+  }
+  .browse-row:hover { background: var(--chip-bg); }
+  .browse-term { font-weight: 600; }
+  .browse-meta { color: var(--fg-muted); font-size: 0.8rem; display: flex; gap: 0.6rem; flex-wrap: wrap; }
+  .browse-state { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--fg-subtle); }
+
+  .browse-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.6rem; gap: 0.5rem; flex-wrap: wrap; }
+  .browse-count { color: var(--fg-muted); font-size: 0.9rem; }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+    display: flex; align-items: center; justify-content: center;
+    padding: 1rem; z-index: 100;
+  }
+  .modal {
+    background: var(--bg); color: var(--fg);
+    border-radius: var(--radius); border: 1px solid var(--line);
+    max-width: 560px; width: 100%; max-height: 90vh; overflow: auto;
+    padding: 1.2rem;
+  }
+  .modal h3 { margin: 0 0 0.8rem; font-size: 1.1rem; }
+  .form-grid { display: grid; gap: 0.7rem; }
+  .form-row { display: grid; gap: 0.3rem; }
+  .modal-actions { display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 1rem; flex-wrap: wrap; }
+
+  /* Stats */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.8rem; margin-bottom: 1.5rem; }
+  .stat-card { padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card-bg); }
+  .stat-card .value { font-size: 1.6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .stat-card .label { color: var(--fg-muted); font-size: 0.85rem; }
+  .forecast { margin-top: 1rem; }
+  .forecast-row { display: grid; grid-template-columns: 80px 1fr 60px; gap: 0.6rem; align-items: center; padding: 0.3rem 0; font-variant-numeric: tabular-nums; }
+  .forecast-bar { background: var(--line); height: 12px; border-radius: 999px; overflow: hidden; }
+  .forecast-bar > span { display: block; background: var(--accent); height: 100%; }
+
+  /* Settings */
+  .settings-section { padding: 1rem 0; border-bottom: 1px solid var(--line); }
+  .settings-section h3 { margin: 0 0 0.5rem; font-size: 1rem; }
+  .settings-row { display: grid; gap: 0.35rem; margin-bottom: 0.8rem; }
+  .settings-row .hint { color: var(--fg-muted); font-size: 0.85rem; }
+
+  /* Dev */
+  .dev-panel {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--card-bg); border-top: 1px solid var(--line-strong);
+    padding: 0.6rem 1rem; font-family: var(--mono); font-size: 0.75rem;
+    max-height: 40vh; overflow: auto; z-index: 20;
+  }
+  .dev-panel h4 { margin: 0 0 0.3rem; font-size: 0.8rem; font-family: var(--font); }
+  .dev-panel pre { margin: 0.3rem 0; white-space: pre-wrap; word-break: break-word; }
+  .dev-panel button { min-height: 32px; padding: 0.3rem 0.6rem; font-size: 0.8rem; }
+
+  .muted { color: var(--fg-muted); }
+  .mono { font-family: var(--mono); }
+  .kbd {
+    display: inline-block; padding: 0 0.35rem; border: 1px solid var(--line-strong);
+    border-bottom-width: 2px; border-radius: 4px; font-family: var(--mono); font-size: 0.75rem;
+    color: var(--fg-muted); background: var(--card-bg);
+  }
+  .toast {
+    position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%);
+    background: var(--fg); color: var(--bg); padding: 0.6rem 1rem;
+    border-radius: 999px; font-size: 0.9rem; z-index: 200;
+    opacity: 0; pointer-events: none; transition: opacity 200ms ease;
+  }
+  .toast.show { opacity: 1; }
+  hr { border: none; border-top: 1px solid var(--line); margin: 1rem 0; }
+</style>
+</head>
+<body>
+  <div class="app">
+    <header class="topnav">
+      <div class="brand">Flashcards</div>
+      <nav role="tablist">
+        <button data-view="study" class="active">Study</button>
+        <button data-view="browse">Browse</button>
+        <button data-view="stats">Stats</button>
+        <button data-view="settings">Settings</button>
+      </nav>
+    </header>
+    <main id="main"></main>
+  </div>
+  <div id="modal-root"></div>
+  <div id="toast" class="toast"></div>
+  <div id="dev-root"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  // =========================================================================
+  // SEED DECK (embedded from seed-cards.json)
+  // =========================================================================
+  const SEED_DECK = [
+    { id: 1, term: "spearhead", definition: "To lead an important project or effort from the front.", example: "I spearheaded the transition to microservices.", tags: ["power_verb"] },
+    { id: 2, term: "overhaul", definition: "To completely rebuild or redesign a system or process.", example: "I overhauled the entire QA pipeline.", tags: ["power_verb"] },
+    { id: 3, term: "champion", definition: "To actively support and promote a cause or initiative.", example: "She championed the remote-first policy.", tags: ["power_verb"] },
+    { id: 4, term: "decommission", definition: "To officially stop using a system or service.", example: "We decommissioned the legacy billing service last quarter.", tags: ["power_verb"] },
+    { id: 5, term: "deprecate", definition: "To mark a feature or system as obsolete and schedule its removal.", example: "The v1 API has been deprecated.", tags: ["power_verb"] },
+    { id: 6, term: "cultivate", definition: "To deliberately develop or foster something over time.", example: "I cultivated a culture of extreme ownership.", tags: ["power_verb"] },
+    { id: 7, term: "foster", definition: "To encourage the development of something positive.", example: "I fostered an environment where teams collaborate seamlessly.", tags: ["power_verb"] },
+    { id: 8, term: "slash", definition: "To drastically reduce costs, time, or size.", example: "We slashed infrastructure costs by 40%.", tags: ["power_verb"] },
+    { id: 9, term: "streamline", definition: "To make a process more efficient by removing unnecessary steps.", example: "Automating QA streamlined the testing phase.", tags: ["power_verb"] },
+    { id: 10, term: "mitigate", definition: "To reduce the severity or likelihood of a negative outcome.", example: "We deployed a hotfix to mitigate the risk of a data breach.", tags: ["power_verb"] },
+    { id: 11, term: "allocate", definition: "To assign resources to a specific purpose.", example: "I allocated the Q3 budget across three squads.", tags: ["power_verb"] },
+    { id: 12, term: "govern", definition: "To have executive control over systems or strategy.", example: "I govern the entire cloud infrastructure strategy.", tags: ["power_verb"] },
+    { id: 13, term: "facilitate", definition: "To make a process easier; to lead a meeting or workshop.", example: "I facilitated a meeting with the entire QA team.", tags: ["power_verb"] },
+    { id: 14, term: "orchestrate", definition: "To arrange and coordinate complex activities.", example: "He orchestrated the multi-team product launch.", tags: ["power_verb"] },
+    { id: 15, term: "accelerate", definition: "To make something happen faster.", example: "The new pipeline accelerated our delivery times.", tags: ["power_verb"] },
+    { id: 16, term: "catalyze", definition: "To cause or speed up a process of change.", example: "Her promotion catalyzed a shift in team dynamics.", tags: ["power_verb"] },
+    { id: 17, term: "synthesize", definition: "To combine different ideas or sources into a coherent whole.", example: "I synthesized feedback from five teams into one proposal.", tags: ["power_verb"] },
+    { id: 18, term: "integrate", definition: "To combine parts into a unified whole.", example: "We integrated the new payment gateway with our legacy codebase.", tags: ["power_verb"] },
+    { id: 19, term: "remediate", definition: "To fix or correct a problem, especially a technical one.", example: "We remediated the vulnerability within 24 hours.", tags: ["power_verb"] },
+    { id: 20, term: "troubleshoot", definition: "To systematically identify and solve a problem.", example: "Senior engineers spent 48 hours troubleshooting the locking issue.", tags: ["power_verb"] },
+    { id: 21, term: "delegate", definition: "To give responsibility or authority to someone else.", example: "I delegated backlog grooming to my Tech Lead.", tags: ["power_verb"] },
+    { id: 22, term: "oversee", definition: "To supervise work or a process.", example: "I oversee all hiring decisions for the engineering department.", tags: ["power_verb"] },
+    { id: 23, term: "push back on", definition: "To resist or challenge a demand or decision professionally.", example: "I had to push back on that deadline.", tags: ["STAR_phrase"] },
+    { id: 24, term: "align with", definition: "To reach agreement or common understanding with someone.", example: "I aligned with the Product Director on the roadmap.", tags: ["STAR_phrase"] },
+    { id: 25, term: "buffer the team from", definition: "To shield your team from external pressure or noise.", example: "I buffered the team from executive noise.", tags: ["STAR_phrase"] },
+    { id: 26, term: "escalate to", definition: "To raise an issue to a higher authority for resolution.", example: "I escalated the payment API issue to the provider's CTO.", tags: ["STAR_phrase"] },
+    { id: 27, term: "advocate for", definition: "To publicly support a person or cause.", example: "I advocate for my developers when they need time to pay down tech debt.", tags: ["STAR_phrase"] },
+    { id: 28, term: "drive consensus", definition: "To lead a group toward agreement on a decision.", example: "I drove consensus between devs on the branching strategy.", tags: ["STAR_phrase"] },
+    { id: 29, term: "course-correct", definition: "To adjust someone's approach or performance constructively.", example: "I course-corrected the junior dev's approach.", tags: ["STAR_phrase"] },
+    { id: 30, term: "contain the fallout", definition: "To limit the damage from a negative event.", example: "I contained the fallout after the production incident.", tags: ["STAR_phrase"] },
+    { id: 31, term: "table the proposal", definition: "To postpone discussion of a proposal, usually indefinitely.", example: "We tabled the initiative due to business constraints.", tags: ["STAR_phrase"] },
+    { id: 32, term: "institute guardrails", definition: "To put protective rules or safeguards in place.", example: "I instituted tighter guardrails around delivery quality.", tags: ["STAR_phrase"] },
+    { id: 33, term: "to manage someone out", definition: "To gradually remove an underperforming employee through formal process.", example: "After two PIPs, we had to manage him out.", tags: ["STAR_phrase"] },
+    { id: 34, term: "bring in", definition: "To involve another person or team to help.", example: "I brought in the tech lead to dig deeper into the bugs.", tags: ["STAR_phrase"] },
+    { id: 35, term: "borrow from a neighbour team", definition: "To temporarily reassign people from another team.", example: "I borrowed two backend devs from a neighbour team for five weeks.", tags: ["STAR_phrase"] },
+    { id: 36, term: "throughput", definition: "The amount of work or data a system processes per unit of time.", example: "Peak throughput is 500M messages a day.", tags: ["system_design"] },
+    { id: 37, term: "bottleneck", definition: "A component that limits overall system performance.", example: "A single relational DB becomes a massive bottleneck under load.", tags: ["system_design"] },
+    { id: 38, term: "decouple", definition: "To separate connected systems so one failure doesn't cascade.", example: "We decouple the workload by dropping messages into a Kafka topic.", tags: ["system_design"] },
+    { id: 39, term: "incur overhead", definition: "To accidentally create a negative consequence like extra cost or delay.", example: "While GraphQL offers flexibility, it incurs client-side complexity.", tags: ["system_design"] },
+    { id: 40, term: "abstract away", definition: "To hide complex logic behind a simple interface.", example: "The ORM abstracts away the SQL layer.", tags: ["system_design"] },
+    { id: 41, term: "Single Point of Failure (SPOF)", definition: "A component whose failure brings down the entire system.", example: "A single DB instance is a SPOF for the whole app.", tags: ["system_design"] },
+    { id: 42, term: "trade-off", definition: "A balance between two competing qualities.", example: "We need a trade-off between consistency and availability.", tags: ["system_design"] },
+    { id: 43, term: "latency", definition: "The time delay between request and response.", example: "What is the acceptable latency for a message to appear?", tags: ["system_design"] },
+    { id: 44, term: "concurrency", definition: "The number of operations happening at the same time.", example: "How many concurrent users at peak time?", tags: ["system_design"] },
+    { id: 45, term: "payload", definition: "The actual data carried by a request or message.", example: "Average payload size is 100 bytes per message.", tags: ["system_design"] },
+    { id: 46, term: "baseline", definition: "A minimum version or starting reference used for comparison.", example: "State the simplest solution first to establish a baseline.", tags: ["system_design"] },
+    { id: 47, term: "constraint", definition: "A restriction or requirement that must be respected.", example: "Before diving into architecture, I want to clarify constraints.", tags: ["system_design"] },
+    { id: 48, term: "out-of-scope", definition: "Not included in the current task or design.", example: "I consider the admin dashboard to be out-of-scope.", tags: ["system_design"] },
+    { id: 49, term: "deprioritize", definition: "To move something lower on the priority list.", example: "We'll deprioritize minor feature requests until we secure headcount.", tags: ["system_design"] },
+    { id: 50, term: "fault tolerance", definition: "System's ability to keep working when parts fail.", example: "For fault tolerance, we replicate across three availability zones.", tags: ["system_design"] },
+    { id: 51, term: "eventual consistency", definition: "All replicas converge to the same state over time, not instantly.", example: "Is eventual consistency acceptable, or do we need strict consistency?", tags: ["system_design"] },
+    { id: 52, term: "scope creep", definition: "Uncontrolled expansion of project requirements.", example: "We delivered despite the scope creep.", tags: ["system_design"] },
+    { id: 53, term: "at a high level", definition: "Phrase used to introduce a summary view before details.", example: "At a high level, the system consists of three main tiers.", tags: ["transition"] },
+    { id: 54, term: "moving down to", definition: "Phrase used to zoom into a specific layer or component.", example: "Moving down to the client-facing side, we use an API Gateway.", tags: ["transition"] },
+    { id: 55, term: "at the expense of", definition: "At the cost of losing something else.", example: "We gained speed at the expense of code quality.", tags: ["transition"] },
+    { id: 56, term: "in conjunction with", definition: "Together with something else.", example: "We deployed the hotfix in conjunction with a config rollback.", tags: ["transition"] },
+    { id: 57, term: "subject to", definition: "Conditional upon; depending on.", example: "The release is subject to security review approval.", tags: ["transition"] },
+    { id: 58, term: "leading up to", definition: "In the time before an event.", example: "Leading up to the release, we had been seeing test failures.", tags: ["transition"] },
+    { id: 59, term: "up until that point", definition: "Until the specified time.", example: "Up until that point, the team had no documented DoD.", tags: ["transition"] },
+    { id: 60, term: "in hindsight", definition: "Looking back at a past decision with current knowledge.", example: "In hindsight, migrating to microservices on short notice caused tech debt.", tags: ["transition"] },
+    { id: 61, term: "to mitigate further risk", definition: "Transition phrase to justify a protective action.", example: "To mitigate further risk, my immediate priority was to freeze deploys.", tags: ["transition"] },
+    { id: 62, term: "transition into", definition: "To move into a new role or field.", example: "I transitioned into engineering leadership five years ago.", tags: ["TMAY"] },
+    { id: 63, term: "scale a team", definition: "To grow a team in size and capability.", example: "I have scaled my team to 25 developers.", tags: ["TMAY"] },
+    { id: 64, term: "ramp-up period", definition: "The time a new hire needs to reach full productivity.", example: "The onboarding wiki reduced their ramp-up period to three days.", tags: ["TMAY"] },
+    { id: 65, term: "with a focus on", definition: "Phrase to specify your area of expertise.", example: "I have 10 years of experience with a focus on backend systems.", tags: ["TMAY"] },
+    { id: 66, term: "at the intersection of", definition: "In the overlap between two fields or disciplines.", example: "I work at the intersection of engineering and product.", tags: ["TMAY"] },
+    { id: 67, term: "headcount", definition: "The number of employees on a team or budget line.", example: "We can't take on more work without additional headcount.", tags: ["business_noun"] },
+    { id: 68, term: "behest", definition: "At someone's request or order (formal).", example: "The principal engineer asked us to change the pipeline at his behest.", tags: ["business_noun"] },
+    { id: 69, term: "burn rate", definition: "The rate at which a company spends money.", example: "We slashed our monthly infrastructure burn rate in half.", tags: ["business_noun"] },
+    { id: 70, term: "underperformer", definition: "An employee not meeting expected standards.", example: "Tell me about your experience managing underperformers.", tags: ["business_noun"] },
+    { id: 71, term: "brilliant jerk", definition: "A high-performing but toxic team member.", example: "Have you ever managed a 'brilliant jerk'?", tags: ["business_noun"] },
+    { id: 72, term: "post-mortem", definition: "A meeting to analyze what went wrong and why.", example: "I delegated a post-mortem review to engineering leads.", tags: ["business_noun"] },
+    { id: 73, term: "technical debt", definition: "The cost of future rework from taking shortcuts now.", example: "The startup ignored technical debt for two years.", tags: ["business_noun"] },
+    { id: 74, term: "service credits", definition: "Compensation offered to customers after service failures.", example: "We'll issue service credits for failed transactions.", tags: ["business_noun"] },
+    { id: 75, term: "war room", definition: "A dedicated space/channel for crisis response.", example: "When the API went down, I started a war room.", tags: ["business_noun"] }
+  ];
+
+  // =========================================================================
+  // CONSTANTS
+  // =========================================================================
+  const STORAGE_KEY = 'flashcards_v1';
+  const SETTINGS_KEY = 'flashcards_v1_settings';
+  const DAILY_KEY = 'flashcards_v1_daily';
+  const SCHEMA_VERSION = 1;
+
+  const MIN_EF = 1.3;
+  const DEFAULT_EF = 2.5;
+  const MAX_INTERVAL_DAYS = 365;
+  const LAPSE_EF_PENALTY = 0.2;
+  const EASY_BONUS = 1.3;
+  const LAPSE_NEW_INTERVAL_MULT = 0.5;
+  const LAPSE_EASY_MULT = 0.7;
+  const GRADUATE_GOOD_INTERVAL = 1;
+  const GRADUATE_EASY_INTERVAL = 4;
+
+  const MINUTE = 60 * 1000;
+  const DAY = 24 * 60 * 60 * 1000;
+
+  const DEFAULT_SETTINGS = {
+    newCardsPerDay: 10,
+    reviewsPerDay: 200,
+    showIntervalPreview: true,
+    learningSteps: [60, 600],         // seconds: [1m, 10m]
+    relearningSteps: [600]             // seconds: [10m]
+  };
+
+  const GRADE = { AGAIN: 0, HARD: 1, GOOD: 2, EASY: 3 };
+  const Q = { 0: 0, 1: 3, 2: 4, 3: 5 };  // grade -> SM-2 q
+
+  const DEV_MODE = new URLSearchParams(location.search).has('dev');
+
+  // =========================================================================
+  // STORAGE
+  // =========================================================================
+  const storage = {
+    load() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.deck)) return null;
+        return parsed;
+      } catch (e) {
+        console.error('Failed to load deck:', e);
+        return null;
+      }
+    },
+    save(deck) {
+      const payload = { version: SCHEMA_VERSION, deck, savedAt: Date.now() };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    },
+    loadSettings() {
+      try {
+        const raw = localStorage.getItem(SETTINGS_KEY);
+        if (!raw) return { ...DEFAULT_SETTINGS };
+        return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+      } catch (e) { return { ...DEFAULT_SETTINGS }; }
+    },
+    saveSettings(s) { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); },
+    loadDaily() {
+      try {
+        const raw = localStorage.getItem(DAILY_KEY);
+        if (!raw) return { date: todayKey(), newIntroduced: 0, reviewsDone: 0 };
+        const d = JSON.parse(raw);
+        if (d.date !== todayKey()) return { date: todayKey(), newIntroduced: 0, reviewsDone: 0 };
+        return d;
+      } catch (e) { return { date: todayKey(), newIntroduced: 0, reviewsDone: 0 }; }
+    },
+    saveDaily(d) { localStorage.setItem(DAILY_KEY, JSON.stringify(d)); },
+    wipeAll() {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(SETTINGS_KEY);
+      localStorage.removeItem(DAILY_KEY);
+    }
+  };
+
+  function todayKey() {
+    const now = new Date();
+    return `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+  }
+
+  // =========================================================================
+  // CARD FACTORY
+  // =========================================================================
+  function makeCardFromSeed(s, now) {
+    return {
+      id: s.id,
+      term: s.term,
+      definition: s.definition,
+      example: s.example || '',
+      tags: Array.isArray(s.tags) ? s.tags.slice() : [],
+      state: 'new',
+      ef: DEFAULT_EF,
+      interval: 0,
+      reps: 0,
+      lapses: 0,
+      stepIndex: 0,
+      due: now,
+      createdAt: now,
+      lastReviewedAt: null,
+      previousInterval: 0
+    };
+  }
+
+  function nextId(deck) {
+    let max = 0;
+    for (const c of deck) if (c.id > max) max = c.id;
+    return max + 1;
+  }
+
+  // =========================================================================
+  // SCHEDULER — SM-2 with learning / relearning / review
+  //
+  // Worked examples (verify math):
+  //   1. New card, first Good
+  //      state: new -> learning, stepIndex=0, due=now+1m
+  //   2. Learning card at stepIndex=0, Good
+  //      state: learning, stepIndex=1, due=now+10m
+  //   3. Learning card at last step, Good
+  //      state: learning -> review, interval=1d, ef=2.5, due=now+1d
+  //   4. Review card interval=10, ef=2.5, Good (q=4)
+  //      EF' = 2.5 + (0.1 - 1*(0.08 + 1*0.02)) = 2.5 + 0 = 2.5
+  //      newInterval = round(10 * 2.5) = 25  -> due=now+25d
+  //   5. Review card interval=10, ef=2.5, Hard (q=3)
+  //      EF' = 2.5 + (0.1 - 2*(0.08 + 2*0.02)) = 2.5 + (0.1 - 0.24) = 2.36
+  //      newInterval = max(11, round(10*1.2)) = 12
+  //   6. Review card interval=10, ef=2.5, Easy (q=5)
+  //      EF' = 2.5 + 0.1 = 2.6
+  //      newInterval = round(10 * 2.6 * 1.3) = 34
+  //   7. Review card interval=30, ef=2.5, Again (q=0)
+  //      state: review -> relearning, stepIndex=0, due=now+10m
+  //      lapses=1, ef=2.3, previousInterval=30 (preserved)
+  //   8. Relearning last-step, Good
+  //      state: relearning -> review, interval=max(1, round(30*0.5))=15
+  // =========================================================================
+  const scheduler = {
+    // Apply grade, mutate a copy of the card, return new card + meta.
+    applyAnswer(card, grade, settings, nowMs) {
+      const c = { ...card };
+      const now = nowMs;
+      c.lastReviewedAt = now;
+
+      if (c.state === 'new' || c.state === 'learning') {
+        return applyLearning(c, grade, settings, now);
+      }
+      if (c.state === 'relearning') {
+        return applyRelearning(c, grade, settings, now);
+      }
+      // review
+      return applyReview(c, grade, settings, now);
+    },
+
+    previewInterval(card, grade, settings, nowMs) {
+      const next = scheduler.applyAnswer(card, grade, settings, nowMs);
+      return describeDelta(next.due - nowMs);
+    },
+
+    // Return candidate ordered list of cards to study right now.
+    // Honors daily limits. Learning/relearning due first, then review, then new.
+    pickNextCard(deck, settings, daily, nowMs) {
+      const dueLearning = [];
+      const dueReview = [];
+      const newCards = [];
+      for (const c of deck) {
+        if (c.state === 'learning' || c.state === 'relearning') {
+          if (c.due <= nowMs) dueLearning.push(c);
+        } else if (c.state === 'review') {
+          if (c.due <= nowMs) dueReview.push(c);
+        } else if (c.state === 'new') {
+          newCards.push(c);
+        }
+      }
+      dueLearning.sort((a, b) => a.due - b.due);
+      dueReview.sort((a, b) => a.due - b.due);
+      newCards.sort((a, b) => a.id - b.id);
+
+      if (dueLearning.length) return dueLearning[0];
+      const reviewBudget = Math.max(0, settings.reviewsPerDay - daily.reviewsDone);
+      if (reviewBudget > 0 && dueReview.length) return dueReview[0];
+      const newBudget = Math.max(0, settings.newCardsPerDay - daily.newIntroduced);
+      if (newBudget > 0 && newCards.length) return newCards[0];
+      return null;
+    },
+
+    // Time until the next card becomes available if nothing is due now.
+    nextAvailableTime(deck, nowMs) {
+      let next = Infinity;
+      for (const c of deck) {
+        if (c.state === 'new') continue;
+        if (c.due > nowMs && c.due < next) next = c.due;
+      }
+      return next === Infinity ? null : next;
+    },
+
+    counts(deck, nowMs) {
+      let n = 0, learning = 0, due = 0;
+      for (const c of deck) {
+        if (c.state === 'new') n++;
+        else if (c.state === 'learning' || c.state === 'relearning') {
+          learning++;
+          if (c.due <= nowMs) {/* already counted in learning */}
+        }
+        else if (c.state === 'review' && c.due <= nowMs) due++;
+      }
+      return { new: n, learning, due };
+    }
+  };
+
+  function applyLearning(c, grade, settings, now) {
+    const steps = settings.learningSteps;
+    const wasNew = c.state === 'new';
+    c.state = 'learning';
+    const isNewIntroduction = wasNew;
+
+    if (grade === GRADE.AGAIN) {
+      c.stepIndex = 0;
+      c.due = now + steps[0] * 1000;
+    } else if (grade === GRADE.HARD) {
+      // stay on current step
+      const stepDur = steps[Math.min(c.stepIndex, steps.length - 1)] * 1000;
+      c.due = now + stepDur;
+    } else if (grade === GRADE.GOOD) {
+      const nextStep = c.stepIndex + 1;
+      if (nextStep >= steps.length) {
+        // graduate
+        c.state = 'review';
+        c.interval = GRADUATE_GOOD_INTERVAL;
+        c.ef = c.ef || DEFAULT_EF;
+        c.reps = (c.reps || 0) + 1;
+        c.stepIndex = 0;
+        c.due = now + c.interval * DAY;
+      } else {
+        c.stepIndex = nextStep;
+        c.due = now + steps[nextStep] * 1000;
+      }
+    } else if (grade === GRADE.EASY) {
+      c.state = 'review';
+      c.interval = GRADUATE_EASY_INTERVAL;
+      c.ef = c.ef || DEFAULT_EF;
+      c.reps = (c.reps || 0) + 1;
+      c.stepIndex = 0;
+      c.due = now + c.interval * DAY;
+    }
+    return { card: c, meta: { isNewIntroduction, wasReview: false } };
+  }
+
+  function applyRelearning(c, grade, settings, now) {
+    const steps = settings.relearningSteps;
+    if (grade === GRADE.AGAIN) {
+      c.stepIndex = 0;
+      c.due = now + steps[0] * 1000;
+      return { card: c, meta: { isNewIntroduction: false, wasReview: false } };
+    }
+    if (grade === GRADE.HARD) {
+      const stepDur = steps[Math.min(c.stepIndex, steps.length - 1)] * 1000;
+      c.due = now + stepDur;
+      return { card: c, meta: { isNewIntroduction: false, wasReview: false } };
+    }
+    if (grade === GRADE.GOOD) {
+      const next = c.stepIndex + 1;
+      if (next >= steps.length) {
+        // graduate back to review
+        const prev = c.previousInterval || 1;
+        c.interval = clampInterval(Math.max(1, Math.round(prev * LAPSE_NEW_INTERVAL_MULT)));
+        c.state = 'review';
+        c.stepIndex = 0;
+        c.due = now + c.interval * DAY;
+      } else {
+        c.stepIndex = next;
+        c.due = now + steps[next] * 1000;
+      }
+      return { card: c, meta: { isNewIntroduction: false, wasReview: false } };
+    }
+    // EASY: graduate with slight bonus
+    const prev = c.previousInterval || 1;
+    c.interval = clampInterval(Math.max(1, Math.round(prev * LAPSE_EASY_MULT)));
+    c.state = 'review';
+    c.stepIndex = 0;
+    c.due = now + c.interval * DAY;
+    return { card: c, meta: { isNewIntroduction: false, wasReview: false } };
+  }
+
+  function applyReview(c, grade, settings, now) {
+    const q = Q[grade];
+    if (grade === GRADE.AGAIN) {
+      // Lapse
+      c.lapses = (c.lapses || 0) + 1;
+      c.ef = Math.max(MIN_EF, c.ef - LAPSE_EF_PENALTY);
+      c.previousInterval = c.interval;
+      c.state = 'relearning';
+      c.stepIndex = 0;
+      c.due = now + settings.relearningSteps[0] * 1000;
+      return { card: c, meta: { isNewIntroduction: false, wasReview: true } };
+    }
+
+    // q >= 3: update EF
+    const efNew = c.ef + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02));
+    c.ef = Math.max(MIN_EF, efNew);
+    const prev = c.interval > 0 ? c.interval : 1;
+    let newInterval;
+    if (grade === GRADE.HARD) {
+      newInterval = Math.max(prev + 1, Math.round(prev * 1.2));
+    } else if (grade === GRADE.GOOD) {
+      newInterval = Math.round(prev * c.ef);
+    } else { // EASY
+      newInterval = Math.round(prev * c.ef * EASY_BONUS);
+    }
+    // Guardrail: never collapse
+    if (newInterval <= prev) newInterval = prev + 1;
+    newInterval = clampInterval(newInterval);
+    c.interval = newInterval;
+    c.reps = (c.reps || 0) + 1;
+    c.due = now + newInterval * DAY;
+    return { card: c, meta: { isNewIntroduction: false, wasReview: true } };
+  }
+
+  function clampInterval(d) { return Math.min(MAX_INTERVAL_DAYS, Math.max(1, d)); }
+
+  function describeDelta(ms) {
+    if (ms < 60 * 1000) return '< 1m';
+    if (ms < 60 * MINUTE) return `${Math.round(ms / MINUTE)}m`;
+    if (ms < DAY) return `${Math.round(ms / (60 * MINUTE))}h`;
+    const days = Math.round(ms / DAY);
+    if (days < 31) return `${days}d`;
+    if (days < 365) return `${Math.round(days / 30)}mo`;
+    return `${Math.round(days / 365)}y`;
+  }
+
+  function describeAbsolute(ts) {
+    const d = new Date(ts);
+    const now = new Date();
+    const sameDay = d.toDateString() === now.toDateString();
+    if (sameDay) return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const diffDays = Math.round((ts - now.getTime()) / DAY);
+    if (diffDays >= 0 && diffDays < 14) return `in ${diffDays}d`;
+    return d.toLocaleDateString();
+  }
+
+  // =========================================================================
+  // STATE
+  // =========================================================================
+  const state = {
+    deck: [],
+    settings: { ...DEFAULT_SETTINGS },
+    daily: { date: todayKey(), newIntroduced: 0, reviewsDone: 0 },
+    view: 'study',
+    showingBack: false,
+    currentCardId: null,
+    clockSkew: 0,                 // dev-only: ms added to Date.now() for simulation
+    browseSearch: '',
+    browseTagFilter: new Set(),
+    browseStateFilter: 'all'
+  };
+
+  function now() { return Date.now() + state.clockSkew; }
+
+  // =========================================================================
+  // INIT
+  // =========================================================================
+  function init() {
+    const stored = storage.load();
+    state.settings = storage.loadSettings();
+    state.daily = storage.loadDaily();
+
+    if (!stored) {
+      const t = now();
+      state.deck = SEED_DECK.map(s => makeCardFromSeed(s, t));
+      storage.save(state.deck);
+    } else {
+      state.deck = stored.deck.map(hydrateCard);
+    }
+
+    // Pick an initial card
+    const next = scheduler.pickNextCard(state.deck, state.settings, state.daily, now());
+    state.currentCardId = next ? next.id : null;
+
+    setupNav();
+    setupKeyboardShortcuts();
+    render();
+  }
+
+  function hydrateCard(c) {
+    return {
+      previousInterval: 0,
+      ...c,
+      ef: typeof c.ef === 'number' ? c.ef : DEFAULT_EF,
+      interval: c.interval || 0,
+      reps: c.reps || 0,
+      lapses: c.lapses || 0,
+      stepIndex: c.stepIndex || 0,
+      tags: Array.isArray(c.tags) ? c.tags : []
+    };
+  }
+
+  function setupNav() {
+    document.querySelectorAll('header.topnav nav button').forEach(btn => {
+      btn.addEventListener('click', () => setView(btn.dataset.view));
+    });
+  }
+
+  function setView(v) {
+    state.view = v;
+    state.showingBack = false;
+    document.querySelectorAll('header.topnav nav button').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.view === v);
+    });
+    render();
+  }
+
+  // =========================================================================
+  // PERSISTENCE HELPERS
+  // =========================================================================
+  function persistDeck() { storage.save(state.deck); }
+  function persistSettings() { storage.saveSettings(state.settings); }
+  function persistDaily() { storage.saveDaily(state.daily); }
+
+  function getCard(id) { return state.deck.find(c => c.id === id); }
+
+  // =========================================================================
+  // RENDERING
+  // =========================================================================
+  function render() {
+    const main = document.getElementById('main');
+    // daily reset check
+    if (state.daily.date !== todayKey()) {
+      state.daily = { date: todayKey(), newIntroduced: 0, reviewsDone: 0 };
+      persistDaily();
+    }
+    if (state.view === 'study') main.innerHTML = renderStudy();
+    else if (state.view === 'browse') main.innerHTML = renderBrowse();
+    else if (state.view === 'stats') main.innerHTML = renderStats();
+    else if (state.view === 'settings') main.innerHTML = renderSettings();
+
+    attachViewHandlers();
+    renderDevPanel();
+  }
+
+  // ---- Study view ----
+  function renderStudy() {
+    const counts = scheduler.counts(state.deck, now());
+    const card = state.currentCardId ? getCard(state.currentCardId) : null;
+    const reviewBudget = Math.max(0, state.settings.reviewsPerDay - state.daily.reviewsDone);
+    const newBudget = Math.max(0, state.settings.newCardsPerDay - state.daily.newIntroduced);
+
+    const actualPickable = scheduler.pickNextCard(state.deck, state.settings, state.daily, now());
+    const showCard = actualPickable;
+    if (showCard) state.currentCardId = showCard.id;
+    else state.currentCardId = null;
+
+    const progressPct = Math.min(100, (state.daily.reviewsDone / Math.max(1, state.settings.reviewsPerDay)) * 100);
+
+    let stage = '';
+    if (showCard) {
+      stage = renderCardStage(showCard);
+    } else {
+      const nextAt = scheduler.nextAvailableTime(state.deck, now());
+      const msg = nextAt
+        ? `Next card due ${describeAbsolute(nextAt)}.`
+        : `No cards scheduled.`;
+      const reason = reviewBudget === 0 && counts.due > 0
+        ? `Daily review limit reached (${state.settings.reviewsPerDay}). Adjust in Settings.`
+        : (newBudget === 0 && counts.new > 0)
+          ? `Daily new-card limit reached (${state.settings.newCardsPerDay}). Adjust in Settings.`
+          : msg;
+      stage = `
+        <div class="card-stage">
+          <div class="empty-state">
+            <h2>All caught up</h2>
+            <div class="muted">${escapeHtml(reason)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    return `
+      <section>
+        <div class="study-top">
+          <div class="counters">
+            <span>New <b>${counts.new}</b></span>
+            <span>Learning <b>${counts.learning}</b></span>
+            <span>Due <b>${counts.due}</b></span>
+          </div>
+          <div class="muted">Today: ${state.daily.reviewsDone}/${state.settings.reviewsPerDay} reviews · ${state.daily.newIntroduced}/${state.settings.newCardsPerDay} new</div>
+        </div>
+        <div class="progress"><div class="bar" style="width:${progressPct}%"></div></div>
+        ${stage}
+        <p class="muted" style="margin-top:1.2rem;font-size:0.82rem;text-align:center;">
+          <span class="kbd">Space</span> reveal · <span class="kbd">1</span>/<span class="kbd">2</span>/<span class="kbd">3</span>/<span class="kbd">4</span> Again/Hard/Good/Easy · <span class="kbd">E</span> edit
+        </p>
+      </section>
+    `;
+  }
+
+  function renderCardStage(card) {
+    const tags = card.tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('');
+    if (!state.showingBack) {
+      return `
+        <div class="card-stage" data-action="reveal" role="button" tabindex="0" aria-label="Reveal answer">
+          <div class="card-tags">${tags}</div>
+          <h2 class="card-term">${escapeHtml(card.term)}</h2>
+          <div class="reveal-hint">Click or press Space to reveal</div>
+        </div>
+      `;
+    }
+    const previews = state.settings.showIntervalPreview
+      ? {
+          again: scheduler.previewInterval(card, GRADE.AGAIN, state.settings, now()),
+          hard: scheduler.previewInterval(card, GRADE.HARD, state.settings, now()),
+          good: scheduler.previewInterval(card, GRADE.GOOD, state.settings, now()),
+          easy: scheduler.previewInterval(card, GRADE.EASY, state.settings, now())
+        }
+      : { again: '', hard: '', good: '', easy: '' };
+    return `
+      <div class="card-stage">
+        <div class="card-tags">${tags}</div>
+        <h2 class="card-term">${escapeHtml(card.term)}</h2>
+        <div class="card-definition">${escapeHtml(card.definition)}</div>
+        ${card.example ? `<div class="card-example">“${escapeHtml(card.example)}”</div>` : ''}
+      </div>
+      <div class="answer-row">
+        <button data-grade="0"><span class="label again">Again</span><span class="preview">${previews.again}</span></button>
+        <button data-grade="1"><span class="label hard">Hard</span><span class="preview">${previews.hard}</span></button>
+        <button data-grade="2"><span class="label good">Good</span><span class="preview">${previews.good}</span></button>
+        <button data-grade="3"><span class="label easy">Easy</span><span class="preview">${previews.easy}</span></button>
+      </div>
+    `;
+  }
+
+  // ---- Browse view ----
+  function renderBrowse() {
+    const allTags = Array.from(new Set(state.deck.flatMap(c => c.tags))).sort();
+    const q = state.browseSearch.trim().toLowerCase();
+    const filtered = state.deck.filter(c => {
+      if (state.browseStateFilter !== 'all' && c.state !== state.browseStateFilter) return false;
+      if (state.browseTagFilter.size > 0) {
+        const hasAny = c.tags.some(t => state.browseTagFilter.has(t));
+        if (!hasAny) return false;
+      }
+      if (q) {
+        const hay = (c.term + ' ' + c.definition + ' ' + (c.example || '') + ' ' + c.tags.join(' ')).toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    filtered.sort((a, b) => a.term.localeCompare(b.term));
+
+    const chips = allTags.map(t =>
+      `<button class="chip ${state.browseTagFilter.has(t) ? 'active' : ''}" data-tag="${escapeAttr(t)}">${escapeHtml(t)}</button>`
+    ).join('');
+
+    const rows = filtered.map(c => {
+      const due = c.state === 'new' ? '—' : describeAbsolute(c.due);
+      return `
+        <div class="browse-row" data-id="${c.id}">
+          <div>
+            <div class="browse-term">${escapeHtml(c.term)}</div>
+            <div class="browse-meta">
+              ${c.tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('')}
+            </div>
+          </div>
+          <div class="browse-state">${c.state}</div>
+          <div class="browse-meta"><span>${due}</span><span class="mono">EF ${c.ef.toFixed(2)}</span></div>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <section>
+        <div class="browse-header">
+          <div class="browse-count">${filtered.length} of ${state.deck.length} cards</div>
+          <button class="primary" id="btn-add-card">Add card</button>
+        </div>
+        <div class="filter-row">
+          <input id="browse-search" placeholder="Search term, definition, tag…" value="${escapeAttr(state.browseSearch)}" />
+          <select id="browse-state">
+            <option value="all" ${state.browseStateFilter === 'all' ? 'selected' : ''}>All states</option>
+            <option value="new" ${state.browseStateFilter === 'new' ? 'selected' : ''}>New</option>
+            <option value="learning" ${state.browseStateFilter === 'learning' ? 'selected' : ''}>Learning</option>
+            <option value="review" ${state.browseStateFilter === 'review' ? 'selected' : ''}>Review</option>
+            <option value="relearning" ${state.browseStateFilter === 'relearning' ? 'selected' : ''}>Relearning</option>
+          </select>
+        </div>
+        <div class="chips">${chips || '<span class="muted">No tags yet</span>'}</div>
+        <div class="browse-list">${rows || '<div class="empty-state"><h2>No matches</h2></div>'}</div>
+      </section>
+    `;
+  }
+
+  // ---- Stats view ----
+  function renderStats() {
+    const n = now();
+    let nNew = 0, nLearning = 0, nReview = 0, nRelearning = 0, totalLapses = 0, efSum = 0, efCount = 0;
+    for (const c of state.deck) {
+      if (c.state === 'new') nNew++;
+      else if (c.state === 'learning') nLearning++;
+      else if (c.state === 'review') { nReview++; efSum += c.ef; efCount++; }
+      else if (c.state === 'relearning') nRelearning++;
+      totalLapses += c.lapses || 0;
+    }
+    const avgEf = efCount ? (efSum / efCount).toFixed(2) : '—';
+
+    // 7-day forecast
+    const forecast = [];
+    const todayStart = new Date(); todayStart.setHours(0,0,0,0);
+    for (let i = 0; i < 7; i++) {
+      const dayStart = todayStart.getTime() + i * DAY;
+      const dayEnd = dayStart + DAY;
+      let count = 0;
+      for (const c of state.deck) {
+        if (c.state === 'review' && c.due >= (i === 0 ? 0 : dayStart) && c.due < dayEnd) count++;
+      }
+      const label = new Date(dayStart).toLocaleDateString([], { weekday: 'short' });
+      forecast.push({ label, count });
+    }
+    const maxCount = Math.max(1, ...forecast.map(f => f.count));
+
+    const forecastRows = forecast.map(f => `
+      <div class="forecast-row">
+        <div class="muted">${f.label}</div>
+        <div class="forecast-bar"><span style="width:${(f.count / maxCount) * 100}%"></span></div>
+        <div class="mono" style="text-align:right">${f.count}</div>
+      </div>
+    `).join('');
+
+    const introduced = state.deck.length - nNew;
+    const retention = introduced > 0
+      ? `${Math.max(0, Math.round(100 * (1 - totalLapses / Math.max(1, introduced))))}%`
+      : '—';
+
+    return `
+      <section>
+        <h2 style="margin:0 0 1rem;font-size:1.2rem;font-weight:600;">Deck stats</h2>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="value">${state.deck.length}</div><div class="label">Total cards</div></div>
+          <div class="stat-card"><div class="value">${nNew}</div><div class="label">New</div></div>
+          <div class="stat-card"><div class="value">${nLearning}</div><div class="label">Learning</div></div>
+          <div class="stat-card"><div class="value">${nReview}</div><div class="label">Review</div></div>
+          <div class="stat-card"><div class="value">${nRelearning}</div><div class="label">Relearning</div></div>
+          <div class="stat-card"><div class="value">${avgEf}</div><div class="label">Avg ease factor</div></div>
+          <div class="stat-card"><div class="value">${totalLapses}</div><div class="label">Total lapses</div></div>
+          <div class="stat-card"><div class="value">${retention}</div><div class="label">Rough retention</div></div>
+        </div>
+        <h3 style="margin:1rem 0 0.5rem;font-size:1rem;font-weight:600;">Next 7 days</h3>
+        <div class="forecast">${forecastRows}</div>
+      </section>
+    `;
+  }
+
+  // ---- Settings view ----
+  function renderSettings() {
+    const s = state.settings;
+    return `
+      <section>
+        <div class="settings-section">
+          <h3>Daily limits</h3>
+          <div class="settings-row">
+            <label>New cards per day</label>
+            <input type="number" min="0" max="500" id="set-new-per-day" value="${s.newCardsPerDay}" />
+          </div>
+          <div class="settings-row">
+            <label>Reviews per day</label>
+            <input type="number" min="0" max="9999" id="set-rev-per-day" value="${s.reviewsPerDay}" />
+          </div>
+        </div>
+        <div class="settings-section">
+          <h3>SM-2 steps</h3>
+          <div class="settings-row">
+            <label>Learning steps (minutes, comma-separated)</label>
+            <input type="text" id="set-learning" value="${s.learningSteps.map(x => (x/60)).join(', ')}" />
+            <span class="hint">Default: 1, 10</span>
+          </div>
+          <div class="settings-row">
+            <label>Relearning steps (minutes, comma-separated)</label>
+            <input type="text" id="set-relearning" value="${s.relearningSteps.map(x => (x/60)).join(', ')}" />
+            <span class="hint">Default: 10</span>
+          </div>
+          <div class="settings-row">
+            <label><input type="checkbox" id="set-preview" ${s.showIntervalPreview ? 'checked' : ''} /> Show interval preview on answer buttons</label>
+          </div>
+          <button class="primary" id="btn-save-settings">Save settings</button>
+        </div>
+        <div class="settings-section">
+          <h3>Data</h3>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <button id="btn-export">Export JSON</button>
+            <button id="btn-import">Import JSON (merge)</button>
+            <input type="file" id="import-file" accept=".json,application/json" style="display:none" />
+          </div>
+        </div>
+        <div class="settings-section">
+          <h3>Danger zone</h3>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <button class="danger" id="btn-reset-progress">Reset progress</button>
+            <button class="danger" id="btn-nuke">Delete everything</button>
+          </div>
+          <p class="muted" style="font-size:0.85rem;">Reset keeps card content; Delete wipes both cards and progress.</p>
+        </div>
+      </section>
+    `;
+  }
+
+  // =========================================================================
+  // VIEW HANDLERS
+  // =========================================================================
+  function attachViewHandlers() {
+    if (state.view === 'study') {
+      const stage = document.querySelector('.card-stage[data-action="reveal"]');
+      if (stage) {
+        stage.addEventListener('click', revealCard);
+        stage.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); revealCard(); }
+        });
+      }
+      document.querySelectorAll('.answer-row button').forEach(btn => {
+        btn.addEventListener('click', () => answerCard(Number(btn.dataset.grade)));
+      });
+    }
+    if (state.view === 'browse') {
+      const search = document.getElementById('browse-search');
+      if (search) search.addEventListener('input', (e) => {
+        state.browseSearch = e.target.value; render();
+      });
+      const stateSel = document.getElementById('browse-state');
+      if (stateSel) stateSel.addEventListener('change', (e) => {
+        state.browseStateFilter = e.target.value; render();
+      });
+      document.querySelectorAll('.chip[data-tag]').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const t = chip.dataset.tag;
+          if (state.browseTagFilter.has(t)) state.browseTagFilter.delete(t);
+          else state.browseTagFilter.add(t);
+          render();
+        });
+      });
+      document.querySelectorAll('.browse-row').forEach(row => {
+        row.addEventListener('click', () => openCardModal(Number(row.dataset.id)));
+      });
+      const addBtn = document.getElementById('btn-add-card');
+      if (addBtn) addBtn.addEventListener('click', () => openCardModal(null));
+    }
+    if (state.view === 'settings') {
+      document.getElementById('btn-save-settings').addEventListener('click', saveSettingsFromForm);
+      document.getElementById('btn-export').addEventListener('click', exportJson);
+      document.getElementById('btn-import').addEventListener('click', () => {
+        document.getElementById('import-file').click();
+      });
+      document.getElementById('import-file').addEventListener('change', onImportFile);
+      document.getElementById('btn-reset-progress').addEventListener('click', resetProgress);
+      document.getElementById('btn-nuke').addEventListener('click', nukeEverything);
+    }
+  }
+
+  function revealCard() {
+    if (state.showingBack) return;
+    const stage = document.querySelector('.card-stage');
+    if (stage) stage.classList.add('flipping');
+    setTimeout(() => { state.showingBack = true; render(); }, 120);
+  }
+
+  function answerCard(grade) {
+    if (!state.showingBack) return;
+    const card = getCard(state.currentCardId);
+    if (!card) return;
+    const wasReview = card.state === 'review';
+    const wasNew = card.state === 'new';
+    const res = scheduler.applyAnswer(card, grade, state.settings, now());
+    Object.assign(card, res.card);
+    if (wasNew) { state.daily.newIntroduced += 1; }
+    if (res.meta.wasReview) { state.daily.reviewsDone += 1; }
+    persistDeck();
+    persistDaily();
+    state.showingBack = false;
+    const next = scheduler.pickNextCard(state.deck, state.settings, state.daily, now());
+    state.currentCardId = next ? next.id : null;
+    render();
+  }
+
+  function saveSettingsFromForm() {
+    const newPerDay = Math.max(0, Number(document.getElementById('set-new-per-day').value) || 0);
+    const revPerDay = Math.max(0, Number(document.getElementById('set-rev-per-day').value) || 0);
+    const learning = parseStepsInput(document.getElementById('set-learning').value);
+    const relearning = parseStepsInput(document.getElementById('set-relearning').value);
+    if (!learning.length) { toast('Learning steps cannot be empty'); return; }
+    if (!relearning.length) { toast('Relearning steps cannot be empty'); return; }
+    state.settings = {
+      ...state.settings,
+      newCardsPerDay: newPerDay,
+      reviewsPerDay: revPerDay,
+      learningSteps: learning,
+      relearningSteps: relearning,
+      showIntervalPreview: document.getElementById('set-preview').checked
+    };
+    persistSettings();
+    toast('Settings saved');
+    render();
+  }
+
+  function parseStepsInput(raw) {
+    return raw.split(',').map(s => s.trim()).filter(Boolean)
+      .map(s => Math.round(parseFloat(s) * 60))
+      .filter(n => Number.isFinite(n) && n > 0);
+  }
+
+  function exportJson() {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      version: SCHEMA_VERSION,
+      deck: state.deck,
+      settings: state.settings
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `flashcards-${todayKey()}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+
+  function onImportFile(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        const incoming = Array.isArray(parsed) ? parsed : parsed.deck;
+        if (!Array.isArray(incoming)) throw new Error('No deck array found');
+        const res = mergeDeck(incoming);
+        persistDeck();
+        toast(`Imported: +${res.added} added, ${res.updated} updated`);
+        render();
+      } catch (err) {
+        toast('Import failed: ' + err.message);
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  }
+
+  function mergeDeck(incoming) {
+    let added = 0, updated = 0;
+    const byId = new Map(state.deck.map(c => [c.id, c]));
+    const t = now();
+    for (const raw of incoming) {
+      if (!raw || typeof raw !== 'object' || !raw.term) continue;
+      const existing = raw.id != null ? byId.get(raw.id) : null;
+      if (existing) {
+        // Update content fields only — preserve review state by default.
+        existing.term = raw.term;
+        existing.definition = raw.definition || existing.definition;
+        existing.example = raw.example || existing.example;
+        existing.tags = Array.isArray(raw.tags) ? raw.tags : existing.tags;
+        // If the incoming payload carried state fields (from a full export), trust them.
+        if (raw.state && raw.due) {
+          existing.state = raw.state;
+          existing.ef = raw.ef ?? existing.ef;
+          existing.interval = raw.interval ?? existing.interval;
+          existing.reps = raw.reps ?? existing.reps;
+          existing.lapses = raw.lapses ?? existing.lapses;
+          existing.stepIndex = raw.stepIndex ?? existing.stepIndex;
+          existing.due = raw.due ?? existing.due;
+          existing.lastReviewedAt = raw.lastReviewedAt ?? existing.lastReviewedAt;
+          existing.previousInterval = raw.previousInterval ?? existing.previousInterval;
+        }
+        updated++;
+      } else {
+        const id = raw.id != null ? raw.id : nextId(state.deck);
+        const card = makeCardFromSeed({ id, term: raw.term, definition: raw.definition || '', example: raw.example || '', tags: raw.tags || [] }, t);
+        if (raw.state && raw.due) {
+          card.state = raw.state;
+          card.ef = raw.ef ?? card.ef;
+          card.interval = raw.interval ?? card.interval;
+          card.reps = raw.reps ?? card.reps;
+          card.lapses = raw.lapses ?? card.lapses;
+          card.stepIndex = raw.stepIndex ?? card.stepIndex;
+          card.due = raw.due ?? card.due;
+          card.lastReviewedAt = raw.lastReviewedAt ?? null;
+          card.previousInterval = raw.previousInterval ?? 0;
+        }
+        state.deck.push(card);
+        byId.set(card.id, card);
+        added++;
+      }
+    }
+    return { added, updated };
+  }
+
+  function resetProgress() {
+    confirmModal('Reset progress?', 'All cards return to "new" state. Content is preserved.', () => {
+      const t = now();
+      for (const c of state.deck) {
+        c.state = 'new';
+        c.ef = DEFAULT_EF;
+        c.interval = 0;
+        c.reps = 0;
+        c.lapses = 0;
+        c.stepIndex = 0;
+        c.due = t;
+        c.lastReviewedAt = null;
+        c.previousInterval = 0;
+      }
+      state.daily = { date: todayKey(), newIntroduced: 0, reviewsDone: 0 };
+      persistDeck();
+      persistDaily();
+      toast('Progress reset');
+      render();
+    });
+  }
+
+  function nukeEverything() {
+    confirmModal('Delete all cards and progress?', 'This cannot be undone. You may want to export first.', () => {
+      confirmModal('Really delete everything?', 'Final confirmation.', () => {
+        storage.wipeAll();
+        location.reload();
+      });
+    });
+  }
+
+  // =========================================================================
+  // MODAL
+  // =========================================================================
+  function openModal(html, onMount) {
+    const root = document.getElementById('modal-root');
+    root.innerHTML = `<div class="modal-backdrop"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`;
+    const backdrop = root.querySelector('.modal-backdrop');
+    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closeModal(); });
+    document.addEventListener('keydown', escClose);
+    if (onMount) onMount(root.querySelector('.modal'));
+  }
+  function closeModal() {
+    document.getElementById('modal-root').innerHTML = '';
+    document.removeEventListener('keydown', escClose);
+  }
+  function escClose(e) { if (e.key === 'Escape') closeModal(); }
+
+  function confirmModal(title, body, onConfirm) {
+    openModal(`
+      <h3>${escapeHtml(title)}</h3>
+      <p>${escapeHtml(body)}</p>
+      <div class="modal-actions">
+        <button id="m-cancel">Cancel</button>
+        <button class="primary" id="m-ok">Confirm</button>
+      </div>
+    `, (el) => {
+      el.querySelector('#m-cancel').addEventListener('click', closeModal);
+      el.querySelector('#m-ok').addEventListener('click', () => { closeModal(); onConfirm(); });
+    });
+  }
+
+  function openCardModal(id) {
+    const isEdit = id != null;
+    const card = isEdit ? getCard(id) : { term: '', definition: '', example: '', tags: [] };
+    if (isEdit && !card) return;
+    openModal(`
+      <h3>${isEdit ? 'Edit card' : 'Add card'}</h3>
+      <div class="form-grid">
+        <div class="form-row"><label>Term</label><input id="f-term" value="${escapeAttr(card.term)}" /></div>
+        <div class="form-row"><label>Definition</label><textarea id="f-def">${escapeHtml(card.definition)}</textarea></div>
+        <div class="form-row"><label>Example</label><textarea id="f-ex">${escapeHtml(card.example || '')}</textarea></div>
+        <div class="form-row"><label>Tags (comma-separated)</label><input id="f-tags" value="${escapeAttr(card.tags.join(', '))}" /></div>
+        ${isEdit ? `<div class="form-row muted" style="font-size:0.8rem">
+          State: ${card.state} · EF ${card.ef.toFixed(2)} · interval ${card.interval}d · lapses ${card.lapses} · due ${describeAbsolute(card.due)}
+        </div>` : ''}
+      </div>
+      <div class="modal-actions">
+        ${isEdit ? '<button class="danger" id="f-delete">Delete</button>' : ''}
+        <button id="f-cancel">Cancel</button>
+        <button class="primary" id="f-save">${isEdit ? 'Save' : 'Add'}</button>
+      </div>
+    `, (el) => {
+      el.querySelector('#f-cancel').addEventListener('click', closeModal);
+      el.querySelector('#f-save').addEventListener('click', () => {
+        const term = el.querySelector('#f-term').value.trim();
+        const def = el.querySelector('#f-def').value.trim();
+        const ex = el.querySelector('#f-ex').value.trim();
+        const tags = el.querySelector('#f-tags').value.split(',').map(t => t.trim()).filter(Boolean);
+        if (!term) { toast('Term cannot be empty'); return; }
+        if (isEdit) {
+          card.term = term; card.definition = def; card.example = ex; card.tags = tags;
+        } else {
+          const t = now();
+          const nc = makeCardFromSeed({ id: nextId(state.deck), term, definition: def, example: ex, tags }, t);
+          state.deck.push(nc);
+        }
+        persistDeck();
+        closeModal();
+        render();
+      });
+      if (isEdit) {
+        el.querySelector('#f-delete').addEventListener('click', () => {
+          confirmModal('Delete this card?', 'This removes content and progress for this card.', () => {
+            state.deck = state.deck.filter(c => c.id !== card.id);
+            if (state.currentCardId === card.id) state.currentCardId = null;
+            persistDeck();
+            render();
+          });
+        });
+      }
+    });
+  }
+
+  // =========================================================================
+  // KEYBOARD SHORTCUTS
+  // =========================================================================
+  function setupKeyboardShortcuts() {
+    document.addEventListener('keydown', (e) => {
+      // Ignore when typing in inputs
+      const tag = (e.target && e.target.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (document.getElementById('modal-root').childElementCount > 0) return;
+      if (state.view !== 'study') return;
+
+      if (e.key === ' ' || e.key === 'Enter') {
+        if (!state.showingBack && state.currentCardId) { e.preventDefault(); revealCard(); }
+      } else if (['1','2','3','4'].includes(e.key)) {
+        if (state.showingBack && state.currentCardId) {
+          e.preventDefault();
+          answerCard(Number(e.key) - 1);
+        }
+      } else if (e.key === 'e' || e.key === 'E') {
+        if (state.currentCardId) { e.preventDefault(); openCardModal(state.currentCardId); }
+      }
+    });
+  }
+
+  // =========================================================================
+  // DEV PANEL
+  // =========================================================================
+  function renderDevPanel() {
+    const root = document.getElementById('dev-root');
+    if (!DEV_MODE) { root.innerHTML = ''; return; }
+    const card = state.currentCardId ? getCard(state.currentCardId) : null;
+    const snapshot = card ? {
+      id: card.id, term: card.term, state: card.state, ef: card.ef.toFixed(3),
+      interval: card.interval, reps: card.reps, lapses: card.lapses,
+      stepIndex: card.stepIndex, due: new Date(card.due).toISOString(),
+      previousInterval: card.previousInterval
+    } : null;
+    root.innerHTML = `
+      <div class="dev-panel">
+        <h4>Dev mode · clock skew ${Math.round(state.clockSkew / MINUTE)}m</h4>
+        <div style="display:flex;gap:0.3rem;flex-wrap:wrap;margin-bottom:0.3rem;">
+          <button data-skew="1">+1m</button>
+          <button data-skew="10">+10m</button>
+          <button data-skew="60">+1h</button>
+          <button data-skew="1440">+1d</button>
+          <button data-skew="10080">+7d</button>
+          <button data-skew="-1440">-1d</button>
+          <button data-skew="reset">reset clock</button>
+        </div>
+        <pre>${snapshot ? escapeHtml(JSON.stringify(snapshot, null, 2)) : 'no card'}</pre>
+      </div>
+    `;
+    root.querySelectorAll('button[data-skew]').forEach(b => {
+      b.addEventListener('click', () => {
+        const v = b.dataset.skew;
+        if (v === 'reset') state.clockSkew = 0;
+        else state.clockSkew += Number(v) * MINUTE;
+        render();
+      });
+    });
+  }
+
+  // =========================================================================
+  // UTILS
+  // =========================================================================
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  }
+  function escapeAttr(s) { return escapeHtml(s); }
+  let toastTimer = null;
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+  }
+
+  // Kick off
+  init();
+})();
+</script>
+</body>
+</html>
