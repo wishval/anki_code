@@ -578,9 +578,9 @@
       c.stepIndex = 0;
       c.due = now + steps[0] * 1000;
     } else if (grade === GRADE.HARD) {
-      // stay on current step
-      const stepDur = steps[Math.min(c.stepIndex, steps.length - 1)] * 1000;
-      c.due = now + stepDur;
+      // Anki-style: stay on step, but use midpoint between current and next step.
+      // If at last step, use 1.5× current.
+      c.due = now + hardStepMs(steps, c.stepIndex);
     } else if (grade === GRADE.GOOD) {
       const nextStep = c.stepIndex + 1;
       if (nextStep >= steps.length) {
@@ -614,8 +614,7 @@
       return { card: c, meta: { isNewIntroduction: false, wasReview: false } };
     }
     if (grade === GRADE.HARD) {
-      const stepDur = steps[Math.min(c.stepIndex, steps.length - 1)] * 1000;
-      c.due = now + stepDur;
+      c.due = now + hardStepMs(steps, c.stepIndex);
       return { card: c, meta: { isNewIntroduction: false, wasReview: false } };
     }
     if (grade === GRADE.GOOD) {
@@ -677,6 +676,17 @@
   }
 
   function clampInterval(d) { return Math.min(MAX_INTERVAL_DAYS, Math.max(1, d)); }
+
+  // Hard on a learning/relearning step: midpoint between current and next step;
+  // on the last step there's no "next", so use 1.5× current. Keeps Hard strictly
+  // greater than Again (always the first step) and strictly less than Good.
+  function hardStepMs(steps, stepIndex) {
+    const i = Math.min(stepIndex, steps.length - 1);
+    const current = steps[i];
+    const next = steps[i + 1];
+    const seconds = next != null ? (current + next) / 2 : current * 1.5;
+    return Math.round(seconds * 1000);
+  }
 
   function describeDelta(ms) {
     if (ms < 60 * 1000) return '< 1m';
