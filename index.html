@@ -514,7 +514,7 @@
 
     previewInterval(card, grade, settings, nowMs) {
       const next = scheduler.applyAnswer(card, grade, settings, nowMs);
-      return describeDelta(next.due - nowMs);
+      return describeDelta(next.card.due - nowMs);
     },
 
     // Return candidate ordered list of cards to study right now.
